@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Upload, ShieldCheck, PieChart, Repeat, Gauge, Mail, Brain, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Sparkles, Upload, ShieldCheck, PieChart, Repeat, Gauge, Mail, Brain, AlertTriangle, CheckCircle2, TrendingDown } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import heroImg from "@/assets/hero-compass.jpg";
 import { motion } from "motion/react";
 
 export const Route = createFileRoute("/")({
@@ -75,19 +74,61 @@ function Landing() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="relative mx-auto w-full max-w-md lg:max-w-none"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="relative mx-auto w-full max-w-2xl lg:max-w-none min-h-[500px] flex items-center justify-center"
           >
-            <div className="absolute -inset-4 rounded-[2rem] bg-gradient-brand opacity-30 blur-3xl" />
-            <img
-              src={heroImg}
-              alt="Money Compass insights"
-              width={1024}
-              height={1024}
-              className="relative w-full rounded-[2rem] shadow-glow"
-            />
+            {/* Minimalist Floating Dashboard Variant */}
+            <div className="relative w-full h-full flex items-center justify-center">
+              {/* Background abstract shape */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-brand opacity-[0.01] blur-[100px] rounded-full" />
+              
+              {/* Main Card: Central Branding & Compass */}
+              <motion.div 
+                animate={{ scale: [1, 1.005, 1] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="relative z-10 mx-auto w-96 rounded-[3rem] bg-white p-12 shadow-xl ring-1 ring-black/[0.01] text-center flex flex-col items-center"
+              >
+                {/* Animated Compass Illustration */}
+                <div className="relative mb-8 flex h-40 w-40 items-center justify-center">
+                  <motion.div 
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-0 rounded-full border-2 border-dashed border-primary/10" 
+                  />
+                  <div className="absolute inset-4 rounded-full border border-primary/5" />
+                  <motion.div 
+                    animate={{ rotate: [0, 45, -45, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative z-10"
+                  >
+                    <svg viewBox="0 0 100 100" className="h-24 w-24 drop-shadow-md">
+                      <defs>
+                        <linearGradient id="needleGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="oklch(0.52 0.22 277)" />
+                          <stop offset="100%" stopColor="oklch(0.7 0.15 215)" />
+                        </linearGradient>
+                      </defs>
+                      {/* Compass Needle */}
+                      <path d="M50,10 L60,50 L50,90 L40,50 Z" fill="url(#needleGradient)" />
+                      <circle cx="50" cy="50" r="4" fill="white" />
+                    </svg>
+                  </motion.div>
+                </div>
+
+                <Logo className="items-center" size="md" />
+                <div className="mt-10 w-full">
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold tracking-widest uppercase shadow-lg transition-all"
+                  >
+                    View Demo
+                  </motion.button>
+                </div>
+              </motion.div>
+            </div>
           </motion.div>
         </div>
       </section>

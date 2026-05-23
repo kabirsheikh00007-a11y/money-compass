@@ -10,12 +10,28 @@ import { SubscriptionsCard } from "@/components/dashboard/SubscriptionsCard";
 import { InsightsPanel } from "@/components/dashboard/InsightsPanel";
 import { loadAnalysis, loadUser } from "@/lib/storage";
 import type { Analysis } from "@/lib/analyzeCsv";
-import { Bell, TrendingUp, TrendingDown, Wallet } from "lucide-react";
+import { Bell, TrendingUp, TrendingDown, Wallet, FileText, Share2, Plus } from "lucide-react";
+import { motion } from "motion/react";
 
 export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
   head: () => ({ meta: [{ title: "Dashboard — Money Compass" }] }),
 });
+
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0 },
+};
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -37,48 +53,104 @@ function Dashboard() {
       <TopBar />
 
       <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6">
-        <div className="mb-5 flex items-center justify-between">
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 flex items-center justify-between"
+        >
           <div>
             <p className="text-sm text-muted-foreground">Welcome back,</p>
-            <h1 className="text-2xl font-bold">{name} 👋</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{name} 👋</h1>
           </div>
-          <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card">
-            <Bell className="h-4.5 w-4.5" />
-          </button>
-        </div>
+          <div className="flex gap-2">
+            <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card transition-colors hover:bg-accent active:scale-95">
+              <Bell className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        </motion.div>
 
         {!analysis ? (
           <EmptyState />
         ) : (
-          <div className="space-y-4">
-            <ScoreCard score={analysis.score} />
-            <div className="grid grid-cols-3 gap-3">
+          <motion.div 
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="space-y-4"
+          >
+            <motion.div variants={item}>
+              <ScoreCard score={analysis.score} />
+            </motion.div>
+
+            <motion.div variants={item} className="grid grid-cols-3 gap-3">
               <Stat icon={<Wallet className="h-4 w-4" />} label="Net" value={analysis.net} positive={analysis.net >= 0} />
               <Stat icon={<TrendingUp className="h-4 w-4 text-success" />} label="Income" value={analysis.totalIncome} positive />
               <Stat icon={<TrendingDown className="h-4 w-4 text-primary" />} label="Spend" value={-analysis.totalSpend} />
-            </div>
-            <SpendingPie data={analysis.byCategory} />
-            <TrendChart data={analysis.byMonth} />
-            <SubscriptionsCard subs={analysis.subscriptions} />
-            <InsightsPanel insights={analysis.insights} />
-            <div className="rounded-3xl bg-card p-5 shadow-soft">
-              <h3 className="text-base font-semibold">Top merchants</h3>
-              <ul className="mt-3 space-y-2">
-                {analysis.topMerchants.map((m) => (
-                  <li key={m.name} className="flex items-center justify-between text-sm">
-                    <span className="truncate pr-3 capitalize">{m.name.toLowerCase()}</span>
-                    <span className="font-semibold tabular-nums">${m.value}</span>
-                  </li>
-                ))}
+            </motion.div>
+
+            <motion.div variants={item} className="grid grid-cols-2 gap-3">
+              <button className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card py-3 text-sm font-medium transition-colors hover:bg-accent active:scale-95">
+                <FileText className="h-4 w-4 text-muted-foreground" /> Export Report
+              </button>
+              <button className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card py-3 text-sm font-medium transition-colors hover:bg-accent active:scale-95">
+                <Share2 className="h-4 w-4 text-muted-foreground" /> Share Insights
+              </button>
+            </motion.div>
+
+            <motion.div variants={item}>
+              <SpendingPie data={analysis.byCategory} />
+            </motion.div>
+
+            <motion.div variants={item}>
+              <TrendChart data={analysis.byMonth} />
+            </motion.div>
+
+            <motion.div variants={item}>
+              <SubscriptionsCard subs={analysis.subscriptions} />
+            </motion.div>
+
+            <motion.div variants={item}>
+              <InsightsPanel insights={analysis.insights} />
+            </motion.div>
+
+            <motion.div variants={item} className="rounded-3xl bg-card p-5 shadow-soft">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-semibold">Top merchants</h3>
+                <span className="text-xs text-muted-foreground">Highest spend</span>
+              </div>
+              <ul className="mt-4 space-y-4">
+                {analysis.topMerchants.map((m, idx) => {
+                  const maxVal = Math.max(...analysis.topMerchants.map(tm => tm.value));
+                  const percent = (m.value / maxVal) * 100;
+                  return (
+                    <li key={m.name} className="group relative space-y-1.5">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="truncate font-medium capitalize">{m.name.toLowerCase()}</span>
+                        <span className="font-bold tabular-nums">${m.value.toLocaleString()}</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <motion.div 
+                          initial={{ width: 0 }}
+                          animate={{ width: `${percent}%` }}
+                          transition={{ duration: 1, delay: 0.5 + (idx * 0.1) }}
+                          className="h-full bg-gradient-brand rounded-full" 
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
-            </div>
-            <Link
-              to="/upload"
-              className="block rounded-3xl border border-dashed border-border bg-card p-5 text-center text-sm font-medium text-primary hover:bg-accent"
-            >
-              + Upload a new statement
-            </Link>
-          </div>
+            </motion.div>
+
+            <motion.div variants={item}>
+              <Link
+                to="/upload"
+                className="flex items-center justify-center gap-2 rounded-3xl border border-dashed border-border bg-card p-5 text-sm font-semibold text-primary transition-all hover:bg-accent hover:border-primary/50"
+              >
+                <Plus className="h-4 w-4" /> Upload a new statement
+              </Link>
+            </motion.div>
+          </motion.div>
         )}
       </div>
 
@@ -105,12 +177,12 @@ function TopBar() {
 
 function Stat({ icon, label, value, positive }: { icon: React.ReactNode; label: string; value: number; positive?: boolean }) {
   return (
-    <div className="rounded-2xl bg-card p-3 shadow-soft">
-      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+    <div className="group rounded-2xl bg-card p-3 shadow-soft transition-all hover:shadow-glow hover:-translate-y-0.5 active:scale-95 cursor-default">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-primary">
         {icon} {label}
       </div>
-      <div className={`mt-1 text-base font-bold tabular-nums ${positive ? "text-success" : value < 0 ? "text-foreground" : ""}`}>
-        {value < 0 ? "-" : ""}${Math.abs(value).toFixed(0)}
+      <div className={`mt-1 text-base font-bold tabular-nums tracking-tight ${positive ? "text-success" : value < 0 ? "text-foreground" : ""}`}>
+        {value < 0 ? "-" : ""}${Math.abs(value).toLocaleString(undefined, { maximumFractionDigits: 0 })}
       </div>
     </div>
   );
